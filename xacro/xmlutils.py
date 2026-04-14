@@ -33,6 +33,7 @@ import xml.dom.minidom
 
 
 def first_child_element(elt):
+    """Return the first child of *elt* that is an Element node, or None."""
     c = elt.firstChild
     while c and c.nodeType != xml.dom.Node.ELEMENT_NODE:
         c = c.nextSibling
@@ -40,6 +41,7 @@ def first_child_element(elt):
 
 
 def next_sibling_element(node):
+    """Return the next sibling of *node* that is an Element node, or None."""
     c = node.nextSibling
     while c and c.nodeType != xml.dom.Node.ELEMENT_NODE:
         c = c.nextSibling
@@ -47,6 +49,13 @@ def next_sibling_element(node):
 
 
 def replace_node(node, by, content_only=False):
+    """Replace *node* in its parent with the content given by *by*.
+
+    :param node: DOM node to be replaced and removed from its parent.
+    :param by: replacement node, list of nodes, or None to simply remove *node*.
+    :param content_only: if True, insert only the children of each
+        replacement node rather than the nodes themselves.
+    """
     parent = node.parentNode
 
     if by is not None:

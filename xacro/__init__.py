@@ -132,6 +132,13 @@ class ConstructUnits(enum.Enum):
 
 
 def load_yaml(filename):
+    """Load a YAML file, resolving xacro unit constructors (e.g. ``!degrees``).
+
+    :param filename: path to the YAML file; resolved relative to the
+        currently processed xacro file if not absolute.
+    :return: the parsed YAML content wrapped for dotted attribute access.
+    :raise XacroException: if PyYAML is not available.
+    """
     try:
         import yaml
         for unit in ConstructUnits:
@@ -152,6 +159,13 @@ def load_yaml(filename):
 
 
 def tokenize(s, sep=',; ', skip_empty=True):
+    """Split string *s* on any character in *sep*.
+
+    :param s: the string to tokenize.
+    :param sep: characters to split on (default: comma, semicolon, space).
+    :param skip_empty: if True, empty tokens are omitted from the result.
+    :return: list of token strings.
+    """
     results = re.split('[{}]'.format(sep), s)
     if skip_empty:
         return [item for item in results if item]
@@ -698,6 +712,17 @@ LEXER = QuickLexer(DOLLAR_DOLLAR_BRACE=r"^\$\$+(\{|\()",  # multiple $ in a row,
 
 # evaluate text and return typed value
 def eval_text(text, symbols):
+    """Evaluate embedded expressions and substitution args in *text*.
+
+    Expressions of the form ``${...}`` are evaluated as Python, and
+    substitution commands ``$(...)`` are resolved via :func:`eval_extension`.
+    A single typed result is returned as-is; multiple results are joined
+    into a string.
+
+    :param text: the text containing expressions to evaluate.
+    :param symbols: symbol table for name resolution during evaluation.
+    :return: the evaluated result (typed if a single expression, otherwise str).
+    """
     def handle_expr(s):
         try:
             return safe_eval(eval_text(s, symbols), symbols)
@@ -1043,6 +1068,12 @@ def parse(inp, filename=None):
 
 
 def process_doc(doc, mappings=None, **kwargs):
+    """Process a parsed xacro XML document, expanding macros and properties.
+
+    :param doc: a :class:`xml.dom.minidom.Document` obtained from :func:`parse`.
+    :param mappings: dictionary of substitution argument values, or None.
+    :param kwargs: optional keyword arguments; currently supports *verbosity*.
+    """
     global verbosity
     verbosity = kwargs.get('verbosity', verbosity)
 
